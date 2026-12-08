@@ -1,5 +1,5 @@
 <x-admin.layout :title="'Edit Unit Motor'" :headerTitle="'Edit Unit Motor'">
-    <a href="{{ route('admin.dashboard') }}#stok" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-10">
+    <a href="{{ route('admin.motors.index') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-10">
         <span class="material-symbols-outlined">arrow_back</span>
         Kembali ke Manajemen Stok
     </a>
@@ -8,7 +8,7 @@
         action="{{ isset($motor) ? route('admin.motors.update', $motor) : route('admin.motors.store') }}" 
         method="POST" 
         enctype="multipart/form-data"
-        class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-10"
+        class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8 lg:p-10"
     >
         @csrf
         @if(isset($motor))
@@ -123,11 +123,14 @@
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-3">Grade Kondisi</label>
+                        @php
+                            $selectedGrade = old('grade_kondisi', isset($motor) ? ($motor->grade_kondisi ?: ($motor->grade ? 'Grade '.$motor->grade : '')) : '');
+                        @endphp
                         <select name="grade_kondisi" class="w-full px-5 py-4 border border-slate-200 bg-slate-50 rounded-2xl focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-900 font-semibold" required>
                             <option value="">Pilih Grade</option>
-                            <option value="Grade A" {{ (isset($motor) && $motor->grade_kondisi === 'Grade A') ? 'selected' : '' }}>A (Sangat Baik)</option>
-                            <option value="Grade B" {{ (isset($motor) && $motor->grade_kondisi === 'Grade B') ? 'selected' : '' }}>B (Baik)</option>
-                            <option value="Grade C" {{ (isset($motor) && $motor->grade_kondisi === 'Grade C') ? 'selected' : '' }}>C (Cukup)</option>
+                            <option value="Grade A" {{ $selectedGrade === 'Grade A' ? 'selected' : '' }}>A (Sangat Baik)</option>
+                            <option value="Grade B" {{ $selectedGrade === 'Grade B' ? 'selected' : '' }}>B (Baik)</option>
+                            <option value="Grade C" {{ $selectedGrade === 'Grade C' ? 'selected' : '' }}>C (Cukup)</option>
                         </select>
                     </div>
                 </div>
@@ -206,7 +209,7 @@
                                 @foreach($motor->galleries as $gallery)
                                     <div class="relative group">
                                         <img 
-                                            src="{{ asset('storage/' . $gallery->foto_path) }}" 
+                                            src="{{ \Illuminate\Support\Str::startsWith($gallery->foto_path, ['http://', 'https://']) ? $gallery->foto_path : asset('storage/' . $gallery->foto_path) }}" 
                                             alt="Foto Motor" 
                                             class="w-full h-24 object-cover rounded-2xl border-2 border-slate-200 shadow-sm"
                                         >
@@ -223,7 +226,7 @@
                                 @endforeach
                                 @if($motor->image && !$motor->galleries->contains('foto_path', $motor->image))
                                     <img 
-                                        src="{{ asset('storage/' . $motor->image) }}" 
+                                        src="{{ \Illuminate\Support\Str::startsWith($motor->image, ['http://', 'https://']) ? $motor->image : asset('storage/' . $motor->image) }}" 
                                         alt="Foto Motor" 
                                         class="w-full h-24 object-cover rounded-2xl border-2 border-slate-200 shadow-sm"
                                     >
@@ -234,7 +237,7 @@
                         <div class="mt-6">
                             <p class="text-sm font-bold text-slate-700 mb-4">Foto saat ini:</p>
                             <img 
-                                src="{{ asset('storage/' . $motor->image) }}" 
+                                src="{{ \Illuminate\Support\Str::startsWith($motor->image, ['http://', 'https://']) ? $motor->image : asset('storage/' . $motor->image) }}" 
                                 alt="{{ $motor->name }}" 
                                 class="w-full h-52 object-cover rounded-2xl border-2 border-slate-200 shadow-sm"
                             >
@@ -245,7 +248,7 @@
         </div>
 
         <div class="mt-10 pt-8 border-t border-slate-200 flex gap-6">
-            <a href="{{ route('admin.dashboard') }}#stok" class="flex-1 bg-slate-100 text-slate-700 py-5 rounded-2xl font-extrabold text-xl hover:bg-slate-200 transition-all duration-300 text-center shadow-sm hover:shadow">
+            <a href="{{ route('admin.motors.index') }}" class="flex-1 bg-slate-100 text-slate-700 py-5 rounded-2xl font-extrabold text-xl hover:bg-slate-200 transition-all duration-300 text-center shadow-sm hover:shadow">
                 Batal
             </a>
             <button type="submit" class="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-5 rounded-2xl font-extrabold text-xl hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl">

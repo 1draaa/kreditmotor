@@ -1,20 +1,20 @@
 <x-layouts::customer :title="__('Dashboard Pelanggan')">
     <!-- Header -->
-    <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200 px-10 py-8 sticky top-0 z-40">
-        <div class="flex justify-between items-center">
+    <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200 px-4 lg:px-10 py-6 lg:py-8 sticky top-16 lg:top-0 z-40">
+        <div class="flex justify-between items-center gap-4">
             <div>
-                <h2 class="text-4xl font-extrabold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">Dashboard</h2>
-                <p class="text-slate-500 mt-2 font-medium">Selamat datang kembali, {{ auth()->user()->name }}!</p>
+                <h2 class="text-2xl lg:text-4xl font-extrabold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">Dashboard</h2>
+                <p class="text-sm lg:text-base text-slate-500 mt-1 lg:mt-2 font-medium">Selamat datang kembali, {{ auth()->user()->name }}!</p>
             </div>
-            <div class="flex items-center gap-6">
-                <button class="relative p-4 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 rounded-2xl transition-all duration-300 shadow-sm hover:shadow">
-                    <span class="material-symbols-outlined text-2xl">notifications</span>
-                </button>
+            <div class="flex items-center gap-3 lg:gap-6">
+                <a href="{{ route('customer.pengajuan') }}" class="relative p-3 lg:p-4 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 rounded-2xl transition-all duration-300 shadow-sm hover:shadow" title="Lihat pengajuan saya">
+                    <span class="material-symbols-outlined text-xl lg:text-2xl">notifications</span>
+                </a>
             </div>
         </div>
     </header>
 
-    <div class="p-10">
+    <div class="p-4 lg:p-10">
 
             @if(session('success'))
                 <div class="mb-8 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 text-emerald-700 px-6 py-4 rounded-2xl shadow-lg">
@@ -42,7 +42,7 @@
 
             <div class="space-y-8">
                 <!-- Status Pengajuan Card -->
-                <div class="bg-white shadow-2xl rounded-3xl p-10 border border-slate-200">
+                <div class="bg-white shadow-2xl rounded-3xl p-5 sm:p-8 lg:p-10 border border-slate-200">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
                         <h2 class="text-3xl font-extrabold text-slate-900">{{ __('Status Pengajuan Kredit') }}</h2>
                         @if($application && in_array($application->status, ['pending', 'perlu_unggah_ulang']))
@@ -190,7 +190,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <!-- Kolom Kiri: Dokumen -->
                     <div class="lg:col-span-7">
-                        <div class="bg-white shadow-2xl rounded-3xl p-10 h-full border border-slate-200">
+                        <div class="bg-white shadow-2xl rounded-3xl p-5 sm:p-8 lg:p-10 h-full border border-slate-200">
                             <div class="flex flex-col md:flex-row items-center justify-between mb-8 gap-6">
                                 <h3 class="text-2xl font-extrabold text-slate-900">{{ __('Dokumen yang Diperlukan') }}</h3>
                                 <span class="text-lg text-slate-500 font-bold">
@@ -339,7 +339,7 @@
 
                     <!-- Kolom Kanan: Ringkasan Kredit -->
                     <div class="lg:col-span-5">
-                        <div class="bg-white shadow-2xl rounded-3xl p-10 border border-slate-200">
+                        <div class="bg-white shadow-2xl rounded-3xl p-5 sm:p-8 lg:p-10 border border-slate-200">
                             <h3 class="text-2xl font-extrabold text-slate-900 mb-8">{{ __('Ringkasan Unit & Kredit') }}</h3>
                             
                             @if($application?->motor)
@@ -403,7 +403,7 @@
                             @if($application->monthly_installment)
                             <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-8 text-center text-white shadow-2xl">
                                 <p class="text-base font-bold text-slate-300 mb-3">{{ __('Estimasi Cicilan/Bulan') }}</p>
-                                <p class="text-4xl font-black">Rp {{ number_format($application->monthly_installment, 0, ',', '.') }}</p>
+                                <p class="text-2xl sm:text-3xl lg:text-4xl font-black">Rp {{ number_format($application->monthly_installment, 0, ',', '.') }}</p>
                                 @if($application->leasing)
                                 <p class="text-sm text-slate-400 mt-4 font-semibold">{{ $application->leasing->name }}</p>
                                 @endif
@@ -411,7 +411,7 @@
                             @else
                             <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-8 text-center text-white shadow-2xl">
                                 <p class="text-base font-bold text-slate-300 mb-3">{{ __('Estimasi Cicilan/Bulan') }}</p>
-                                <p class="text-4xl font-black">Rp 0</p>
+                                <p class="text-2xl sm:text-3xl lg:text-4xl font-black">Rp 0</p>
                             </div>
                             @endif
                             @else
@@ -443,12 +443,15 @@
                             <!-- Estimasi Cicilan Placeholder -->
                             <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-8 text-center text-white shadow-2xl">
                                 <p class="text-base font-bold text-slate-300 mb-3">{{ __('Estimasi Cicilan/Bulan') }}</p>
-                                <p class="text-4xl font-black">Rp 0</p>
+                                <p class="text-2xl sm:text-3xl lg:text-4xl font-black">Rp 0</p>
                             </div>
                             @endif
                         </div>
                     </div>
                 </div>
+
+                <x-creator-profile />
+
             </div>
         </div>
     </div>

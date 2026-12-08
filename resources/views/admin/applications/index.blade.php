@@ -7,7 +7,7 @@
 
     <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full">
+            <table class="w-full min-w-[900px]">
                 <thead class="bg-gradient-to-r from-slate-50 to-slate-100">
                     <tr>
                         <th class="text-left px-8 py-5 text-sm font-black text-slate-700 uppercase tracking-wider">No. Pengajuan</th>
@@ -41,6 +41,8 @@
                                 @php
                                     $statusColors = [
                                         'pending' => 'bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800',
+                                        'verifikasi_admin' => 'bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800',
+                                        'perlu_unggah_ulang' => 'bg-gradient-to-r from-rose-100 to-pink-100 text-rose-800',
                                         'survey' => 'bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800',
                                         'approved' => 'bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-800',
                                         'rejected' => 'bg-gradient-to-r from-rose-100 to-pink-100 text-rose-800',
@@ -48,6 +50,8 @@
                                     ];
                                     $statusLabels = [
                                         'pending' => 'Menunggu',
+                                        'verifikasi_admin' => 'Verifikasi',
+                                        'perlu_unggah_ulang' => 'Unggah Ulang',
                                         'survey' => 'Survei',
                                         'approved' => 'Disetujui',
                                         'rejected' => 'Ditolak',

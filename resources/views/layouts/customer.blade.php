@@ -11,6 +11,7 @@
             .material-symbols-outlined {
                 font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
             }
+            [x-cloak] { display: none !important; }
         </style>
     </head>
     <body class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 font-sans antialiased flex">
@@ -33,12 +34,20 @@
                     <span class="material-symbols-outlined text-2xl">dashboard</span>
                     <span class="text-base">{{ __('Beranda') }}</span>
                 </a>
-                <a href="{{ route('customer.pengajuan') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.pengajuan') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}">
+                <a href="{{ route('customer.pengajuan') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.pengajuan*') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}">
                     <span class="material-symbols-outlined text-2xl">description</span>
                     <span class="text-base">{{ __('Pengajuan Saya') }}</span>
                 </a>
 
+                <a href="{{ route('customer.riwayat-simulasi') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.riwayat-simulasi') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}">
+                    <span class="material-symbols-outlined text-2xl">calculate</span>
+                    <span class="text-base">{{ __('Riwayat Simulasi') }}</span>
+                </a>
 
+                <a href="{{ route('customer.pembayaran') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.pembayaran') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}">
+                    <span class="material-symbols-outlined text-2xl">payments</span>
+                    <span class="text-base">{{ __('Riwayat Pembayaran') }}</span>
+                </a>
 
                 <a href="{{ route('customer.dokumen') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.dokumen') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}">
                     <span class="material-symbols-outlined text-2xl">folder</span>
@@ -86,7 +95,7 @@
                             <span class="text-sm font-black">{{ substr(auth()->user()->name, 0, 2) }}</span>
                         </div>
                     </button>
-                    <div x-show="open" @click.outside="open = false" class="absolute right-0 mt-2 w-64 bg-white rounded-3xl shadow-2xl py-4 text-slate-900 border border-slate-200">
+                    <div x-show="open" x-cloak @click.outside="open = false" class="absolute right-0 mt-2 w-64 bg-white rounded-3xl shadow-2xl py-4 text-slate-900 border border-slate-200">
                         <div class="px-6 py-4 border-b border-slate-100 mb-2">
                             <p class="font-extrabold text-lg truncate text-slate-900">{{ auth()->user()->name }}</p>
                             <p class="text-sm text-slate-500 truncate">{{ auth()->user()->email }}</p>
@@ -124,16 +133,26 @@
                         <span class="material-symbols-outlined text-2xl">dashboard</span>
                         <span class="text-base">{{ __('Beranda') }}</span>
                     </a>
-                    <a href="{{ route('customer.pengajuan') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.pengajuan') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}" onclick="document.getElementById('customer-mobile-sidebar').classList.add('-translate-x-full')">
+                    <a href="{{ route('customer.pengajuan') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.pengajuan*') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}" onclick="document.getElementById('customer-mobile-sidebar').classList.add('-translate-x-full')">
                         <span class="material-symbols-outlined text-2xl">description</span>
                         <span class="text-base">{{ __('Pengajuan Saya') }}</span>
+                    </a>
+
+                    <a href="{{ route('customer.riwayat-simulasi') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.riwayat-simulasi') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}" onclick="document.getElementById('customer-mobile-sidebar').classList.add('-translate-x-full')">
+                        <span class="material-symbols-outlined text-2xl">calculate</span>
+                        <span class="text-base">{{ __('Riwayat Simulasi') }}</span>
+                    </a>
+
+                    <a href="{{ route('customer.pembayaran') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.pembayaran') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}" onclick="document.getElementById('customer-mobile-sidebar').classList.add('-translate-x-full')">
+                        <span class="material-symbols-outlined text-2xl">payments</span>
+                        <span class="text-base">{{ __('Riwayat Pembayaran') }}</span>
                     </a>
 
                     <a href="{{ route('customer.dokumen') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.dokumen') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}" onclick="document.getElementById('customer-mobile-sidebar').classList.add('-translate-x-full')">
                         <span class="material-symbols-outlined text-2xl">folder</span>
                         <span class="text-base">{{ __('Dokumen') }}</span>
                     </a>
-                    <a href="{{ route('customer.profile') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.profile') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}">
+                    <a href="{{ route('customer.profile') }}" class="group flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 {{ request()->routeIs('customer.profile') ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-lg shadow-indigo-600/30' : 'hover:bg-slate-800 text-slate-300 hover:text-white font-medium' }}" onclick="document.getElementById('customer-mobile-sidebar').classList.add('-translate-x-full')">
                         <span class="material-symbols-outlined text-2xl">settings</span>
                         <span class="text-base">{{ __('Pengaturan') }}</span>
                     </a>
@@ -162,8 +181,8 @@
         </div>
 
         <!-- Main Content Wrapper -->
-        <div class="flex-1">
-            <main class="w-full">
+        <div class="flex-1 min-w-0">
+            <main class="w-full pt-16 lg:pt-0">
                 {{ $slot }}
             </main>
         </div>

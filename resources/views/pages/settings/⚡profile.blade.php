@@ -13,6 +13,8 @@ new #[Title('Profile settings')] class extends Component {
 
     public string $name = '';
     public string $email = '';
+    public string $nik = '';
+    public string $whatsapp = '';
 
     /**
      * Mount the component.
@@ -21,6 +23,8 @@ new #[Title('Profile settings')] class extends Component {
     {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
+        $this->nik = (string) Auth::user()->nik;
+        $this->whatsapp = (string) Auth::user()->whatsapp;
     }
 
     /**
@@ -83,6 +87,10 @@ new #[Title('Profile settings')] class extends Component {
     <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
             <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
+
+            <flux:input wire:model="nik" :label="__('NIK')" type="text" required maxlength="16" inputmode="numeric" autocomplete="off" />
+
+            <flux:input wire:model="whatsapp" :label="__('WhatsApp')" type="text" required maxlength="15" inputmode="numeric" autocomplete="off" />
 
             <div>
                 <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />

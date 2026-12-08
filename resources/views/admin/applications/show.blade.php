@@ -40,19 +40,21 @@
                     @php
                         $statusColors = [
                             'pending' => 'bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800',
+                            'verifikasi_admin' => 'bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800',
                             'survey' => 'bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800',
                             'approved' => 'bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-800',
                             'rejected' => 'bg-gradient-to-r from-rose-100 to-pink-100 text-rose-800',
                             'completed' => 'bg-gradient-to-r from-slate-100 to-slate-200 text-slate-800',
-                            'perlu_unggah_ulang' => 'bg-gradient-to-r from-rose-100 to-pink-100 text-rose-800'        
+                            'perlu_unggah_ulang' => 'bg-gradient-to-r from-rose-100 to-pink-100 text-rose-800'
                         ];
                         $statusLabels = [
                             'pending' => 'Menunggu Verifikasi',
+                            'verifikasi_admin' => 'Menunggu Verifikasi Admin',
                             'survey' => 'Survei Lapangan',
                             'approved' => 'Disetujui',
                             'rejected' => 'Ditolak',
                             'completed' => 'Selesai',
-                            'perlu_unggah_ulang' => 'Perlu Unggah Ulang'        
+                            'perlu_unggah_ulang' => 'Perlu Unggah Ulang'
                         ];
                     @endphp
                     <span class="inline-flex items-center px-6 py-3 rounded-2xl text-sm font-black {{ $statusColors[$application->status] ?? 'bg-gradient-to-r from-slate-100 to-slate-200 text-slate-800' }}">
@@ -127,7 +129,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label class="text-xs font-black text-slate-500 uppercase">Motor</label>
-                        <p class="text-slate-900 font-bold mt-1">{{ optional($application->motor)->model ?? '-' }}</p>
+                        <p class="text-slate-900 font-bold mt-1">{{ optional($application->motor)->name ?? '-' }}</p>
                     </div>
                     <div>
                         <label class="text-xs font-black text-slate-500 uppercase">Leasing</label>
@@ -146,6 +148,181 @@
                         <p class="text-slate-900 font-black text-2xl mt-1 bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Rp {{ number_format($application->monthly_installment, 0, ',', '.') }}</p>
                     </div>
                 </div>
+            </div>
+
+            <!-- Pembayaran -->
+            @php
+                $payments = $application->payments->sortByDesc('paid_at')->values();
+                $totalTagihan = $application->down_payment + ($application->monthly_installment * $application->tenor);
+                $totalDibayar = (int) $payments->sum('amount');
+                $sisaTagihan = max(0, $totalTagihan - $totalDibayar);
+                $percent = $totalTagihan > 0 ? min(100, round(($totalDibayar / $totalTagihan) * 100)) : 0;
+                $paymentTypeLabels = [
+                    'dp' => 'Uang Muka (DP)',
+                    'angsuran' => 'Angsuran',
+                    'denda' => 'Denda',
+                    'lainnya' => 'Lainnya',
+                ];
+                $paymentTypeColors = [
+                    'dp' => 'bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-800',
+                    'angsuran' => 'bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-800',
+                    'denda' => 'bg-gradient-to-r from-rose-100 to-pink-100 text-rose-800',
+                    'lainnya' => 'bg-gradient-to-r from-slate-100 to-slate-200 text-slate-800',
+                ];
+                $methodLabels = [
+                    'tunai' => 'Tunai',
+                    'transfer' => 'Transfer Bank',
+                    'va' => 'Virtual Account',
+                    'ewallet' => 'E-Wallet',
+                    'lainnya' => 'Lainnya',
+                ];
+            @endphp
+            <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-gradient-to-br from-emerald-100 to-teal-100 rounded-2xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-emerald-600 text-3xl">payments</span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-slate-900">Pembayaran</h3>
+                    </div>
+                    <span class="inline-flex items-center px-4 py-2 rounded-2xl text-sm font-black bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-800">
+                        {{ $percent }}% Lunas
+                    </span>
+                </div>
+
+                <!-- Ringkasan -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-slate-50 rounded-2xl p-5">
+                        <p class="text-xs font-black text-slate-500 uppercase">Total Tagihan</p>
+                        <p class="text-lg font-black text-slate-900 mt-1">Rp {{ number_format($totalTagihan, 0, ',', '.') }}</p>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl p-5">
+                        <p class="text-xs font-black text-emerald-600 uppercase">Sudah Dibayar</p>
+                        <p class="text-lg font-black text-emerald-600 mt-1">Rp {{ number_format($totalDibayar, 0, ',', '.') }}</p>
+                    </div>
+                    <div class="bg-amber-50 rounded-2xl p-5">
+                        <p class="text-xs font-black text-amber-600 uppercase">Sisa Tagihan</p>
+                        <p class="text-lg font-black text-amber-600 mt-1">Rp {{ number_format($sisaTagihan, 0, ',', '.') }}</p>
+                    </div>
+                </div>
+
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-8">
+                    <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500" style="width: {{ $percent }}%"></div>
+                </div>
+
+                <!-- Form Catat Pembayaran -->
+                <div x-data="{ showPaymentForm: false }" class="mb-8">
+                    <button @click="showPaymentForm = !showPaymentForm" type="button" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black py-5 rounded-2xl shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 transform hover:scale-[1.01] duration-300">
+                        <span class="material-symbols-outlined text-2xl">add_circle</span>
+                        <span x-text="showPaymentForm ? 'Tutup Form' : 'Catat Pembayaran Baru'">Catat Pembayaran Baru</span>
+                    </button>
+
+                    <div x-show="showPaymentForm" x-transition x-cloak class="mt-6 bg-slate-50 rounded-2xl p-6 border border-slate-200">
+                        <h4 class="font-bold text-slate-700 mb-4">Form Pembayaran</h4>
+                        <form method="POST" action="{{ route('admin.applications.payments.store', $application->id) }}">
+                            @csrf
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Jenis Pembayaran *</label>
+                                    <select name="payment_type" required class="w-full bg-white border border-slate-300 rounded-2xl py-4 px-5 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                                        <option value="dp" {{ old('payment_type') === 'dp' ? 'selected' : '' }}>Uang Muka (DP)</option>
+                                        <option value="angsuran" {{ old('payment_type', 'angsuran') === 'angsuran' ? 'selected' : '' }}>Angsuran</option>
+                                        <option value="denda" {{ old('payment_type') === 'denda' ? 'selected' : '' }}>Denda</option>
+                                        <option value="lainnya" {{ old('payment_type') === 'lainnya' ? 'selected' : '' }}>Lainnya</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Nominal (Rp) *</label>
+                                    <input type="number" name="amount" min="1" required value="{{ old('amount') }}" class="w-full bg-white border border-slate-300 rounded-2xl py-4 px-5 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" placeholder="Contoh: 1500000">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Metode *</label>
+                                    <select name="method" required class="w-full bg-white border border-slate-300 rounded-2xl py-4 px-5 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                                        <option value="transfer" {{ old('method', 'transfer') === 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
+                                        <option value="tunai" {{ old('method') === 'tunai' ? 'selected' : '' }}>Tunai</option>
+                                        <option value="va" {{ old('method') === 'va' ? 'selected' : '' }}>Virtual Account</option>
+                                        <option value="ewallet" {{ old('method') === 'ewallet' ? 'selected' : '' }}>E-Wallet</option>
+                                        <option value="lainnya" {{ old('method') === 'lainnya' ? 'selected' : '' }}>Lainnya</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Diterima *</label>
+                                    <input type="date" name="paid_at" required value="{{ old('paid_at', now()->format('Y-m-d')) }}" class="w-full bg-white border border-slate-300 rounded-2xl py-4 px-5 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">No. Referensi / Bukti</label>
+                                    <input type="text" name="reference_number" maxlength="100" value="{{ old('reference_number') }}" class="w-full bg-white border border-slate-300 rounded-2xl py-4 px-5 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" placeholder="Contoh: TRF-00123">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Catatan</label>
+                                    <input type="text" name="notes" maxlength="1000" value="{{ old('notes') }}" class="w-full bg-white border border-slate-300 rounded-2xl py-4 px-5 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" placeholder="Opsional">
+                                </div>
+                            </div>
+                            @if($errors->any())
+                                <div class="mt-4 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-2xl text-sm font-bold">
+                                    {{ $errors->first() }}
+                                </div>
+                            @endif
+                            <button type="submit" class="mt-4 w-full bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg hover:shadow-xl">
+                                Simpan Pembayaran
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Daftar Pembayaran -->
+                @if($payments->isEmpty())
+                    <div class="bg-slate-50 rounded-2xl p-8 text-center">
+                        <span class="material-symbols-outlined text-5xl text-slate-400">receipt</span>
+                        <p class="text-sm font-bold text-slate-600 mt-3">Belum ada pembayaran tercatat untuk pengajuan ini.</p>
+                    </div>
+                @else
+                    <div class="border-t border-slate-100 pt-6">
+                        <h4 class="font-bold text-slate-700 mb-4">Riwayat Pembayaran ({{ $payments->count() }})</h4>
+                        <div class="space-y-3">
+                            @foreach($payments as $payment)
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 rounded-2xl p-5 border border-slate-100">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
+                                            <span class="material-symbols-outlined text-emerald-600">receipt</span>
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span class="inline-flex items-center px-3 py-1 rounded-xl text-xs font-black {{ $paymentTypeColors[$payment->payment_type] ?? $paymentTypeColors['lainnya'] }}">
+                                                    {{ $paymentTypeLabels[$payment->payment_type] ?? 'Lainnya' }}
+                                                </span>
+                                                <span class="text-sm font-bold text-slate-900">Rp {{ number_format($payment->amount, 0, ',', '.') }}</span>
+                                            </div>
+                                            <p class="text-xs text-slate-500 font-medium mt-1.5">
+                                                {{ $payment->paid_at->format('d F Y') }}
+                                                @if($payment->method)
+                                                    • {{ $methodLabels[$payment->method] ?? $payment->method }}
+                                                @endif
+                                                @if($payment->reference_number)
+                                                    • Ref: {{ $payment->reference_number }}
+                                                @endif
+                                                @if($payment->recorder)
+                                                    • Dicatat {{ $payment->recorder->name }}
+                                                @endif
+                                            </p>
+                                            @if($payment->notes)
+                                                <p class="text-xs text-slate-400 font-medium mt-1">{{ $payment->notes }}</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <form action="{{ route('admin.payments.destroy', $payment->id) }}" method="POST" onsubmit="return confirm('Hapus data pembayaran ini?')" class="shrink-0">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-sm font-bold hover:bg-rose-100 transition">
+                                            <span class="material-symbols-outlined text-base">delete</span>
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </div>
 
             <!-- Panel Dokumen -->
@@ -283,7 +460,7 @@
                     <h3 class="text-2xl font-extrabold text-slate-900">Aksi</h3>
                 </div>
 
-                @if(in_array($application->status, ['pending', 'perlu_unggah_ulang']))
+                @if(in_array($application->status, ['pending', 'verifikasi_admin', 'perlu_unggah_ulang']))
                     <!-- ACC Button -->
                     <form method="POST" action="{{ route('admin.applications.approve', $application->id) }}" class="mb-4">
                         @csrf
@@ -329,6 +506,7 @@
                         <div class="mb-4">
                             <select name="status" class="w-full bg-white border border-slate-300 rounded-2xl py-4 px-5 text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
                                 <option value="pending" {{ $application->status === 'pending' ? 'selected' : '' }}>Menunggu Verifikasi</option>
+                                <option value="verifikasi_admin" {{ $application->status === 'verifikasi_admin' ? 'selected' : '' }}>Verifikasi Admin</option>
                                 <option value="survey" {{ $application->status === 'survey' ? 'selected' : '' }}>Survei Lapangan</option>
                                 <option value="approved" {{ $application->status === 'approved' ? 'selected' : '' }}>Disetujui</option>
                                 <option value="rejected" {{ $application->status === 'rejected' ? 'selected' : '' }}>Ditolak</option>

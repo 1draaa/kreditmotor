@@ -25,26 +25,21 @@ class SecurityTest extends TestCase
         ]);
     }
 
-    public function test_security_settings_page_can_be_rendered(): void
+    public function test_security_settings_route_redirects_to_customer_settings_page(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)
             ->withSession(['auth.password_confirmed_at' => time()])
             ->get(route('security.edit'))
-            ->assertOk()
-            ->assertSee('Two-factor authentication')
-            ->assertSee('Enable 2FA');
+            ->assertRedirect(route('customer.profile', absolute: false));
     }
 
-    public function test_security_settings_page_requires_password_confirmation_when_enabled(): void
+    public function test_security_settings_route_requires_authentication(): void
     {
-        $user = User::factory()->create();
+        $response = $this->get(route('security.edit'));
 
-        $response = $this->actingAs($user)
-            ->get(route('security.edit'));
-
-        $response->assertRedirect(route('password.confirm'));
+        $response->assertRedirect(route('login'));
     }
 
     public function test_security_settings_page_renders_without_two_factor_when_feature_is_disabled(): void
@@ -56,8 +51,12 @@ class SecurityTest extends TestCase
         $this->actingAs($user)
             ->withSession(['auth.password_confirmed_at' => time()])
             ->get(route('security.edit'))
+            ->assertRedirect(route('customer.profile', absolute: false));
+
+        $this->actingAs($user)
+            ->withSession(['auth.password_confirmed_at' => time()])
+            ->get(route('customer.profile'))
             ->assertOk()
-            ->assertSee('Update password')
             ->assertDontSee('Two-factor authentication');
     }
 

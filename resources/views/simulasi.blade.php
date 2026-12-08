@@ -32,7 +32,7 @@
                                 <select id="motor-select" class="w-full bg-surface-container-low border-2 border-transparent rounded-xl py-4 px-5 text-primary font-bold appearance-none focus:ring-4 focus:ring-primary/10 focus:border-primary/20 hover:bg-surface-container transition-all cursor-pointer">
                                     <option value="" disabled selected>Pilih model...</option>
                                     @foreach($motors as $motor)
-                                        <option value="{{ $motor->price }}" data-name="{{ $motor->name }}" data-slug="{{ $motor->slug }}">{{ $motor->name }} (Rp {{ number_format($motor->price, 0, ',', '.') }})</option>
+                                        <option value="{{ $motor->price }}" data-id="{{ $motor->id }}" data-name="{{ $motor->name }}" data-slug="{{ $motor->slug }}">{{ $motor->name }} (Rp {{ number_format($motor->price, 0, ',', '.') }})</option>
                                     @endforeach
                                 </select>
                                 <div class="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none flex items-center text-primary">
@@ -102,10 +102,15 @@
                         </div>
 
                         <div class="mt-8 space-y-4">
-                            <button class="w-full bg-on-primary-container text-primary py-5 rounded-2xl font-black text-lg hover:scale-[1.03] active:scale-[0.98] transition-all shadow-[0_10px_30px_rgba(216,136,92,0.3)] hover:shadow-[0_15px_40px_rgba(216,136,92,0.4)] flex items-center justify-center gap-2">
-                                AJUKAN PEMBIAYAAN SEKARANG
-                                <span class="material-symbols-outlined font-black">arrow_forward</span>
-                            </button>
+                            <form id="apply-form" action="{{ route('pengajuan.create') }}" method="GET">
+                                <input type="hidden" name="motor_id" id="apply-motor-id" value="">
+                                <input type="hidden" name="dp" id="apply-dp" value="">
+                                <input type="hidden" name="tenor" id="apply-tenor" value="36">
+                                <button type="submit" class="w-full bg-on-primary-container text-primary py-5 rounded-2xl font-black text-lg hover:scale-[1.03] active:scale-[0.98] transition-all shadow-[0_10px_30px_rgba(216,136,92,0.3)] hover:shadow-[0_15px_40px_rgba(216,136,92,0.4)] flex items-center justify-center gap-2">
+                                    AJUKAN PEMBIAYAAN SEKARANG
+                                    <span class="material-symbols-outlined font-black">arrow_forward</span>
+                                </button>
+                            </form>
 
                             <button id="save-simulation" class="w-full bg-white/10 text-white border border-white/20 py-4 rounded-2xl font-bold text-sm hover:bg-white/20 transition-all flex items-center justify-center gap-2">
                                 <span class="material-symbols-outlined text-base">bookmark</span>
@@ -138,6 +143,10 @@
             const resPrice = document.getElementById('res-price');
             const resPrincipal = document.getElementById('res-principal');
             const resInterest = document.getElementById('res-interest');
+            const applyForm = document.getElementById('apply-form');
+            const applyMotorId = document.getElementById('apply-motor-id');
+            const applyDp = document.getElementById('apply-dp');
+            const applyTenor = document.getElementById('apply-tenor');
 
             let currentMotorPrice = 0;
 
@@ -168,6 +177,10 @@
                 resPrice.innerText = window.formatCurrency(currentMotorPrice);
                 resPrincipal.innerText = window.formatCurrency(principal);
                 resInterest.innerText = window.formatCurrency(totalInterest);
+
+                // Keep the application form in sync
+                if (applyDp) applyDp.value = Math.round(dp);
+                if (applyTenor) applyTenor.value = tenor;
             };
 
             const updateSimulator = (price) => {
@@ -188,8 +201,19 @@
             };
 
             motorSelect.addEventListener('change', (e) => {
+                const selected = e.target.options[e.target.selectedIndex];
+                if (applyMotorId) applyMotorId.value = selected.dataset.id || '';
                 updateSimulator(e.target.value);
             });
+
+            if (applyForm) {
+                applyForm.addEventListener('submit', (e) => {
+                    if (!currentMotorPrice) {
+                        e.preventDefault();
+                        alert('Silakan pilih motor terlebih dahulu.');
+                    }
+                });
+            }
 
             dpSlider.addEventListener('input', calculateInstallment);
             tenorSlider.addEventListener('input', calculateInstallment);
@@ -219,6 +243,7 @@
                             'Accept': 'application/json',
                         },
                         body: JSON.stringify({
+                            motor_id: applyMotorId ? applyMotorId.value : null,
                             motor_name: motorName,
                             price: currentMotorPrice,
                             dp: dp,
@@ -251,6 +276,7 @@
                 const option = Array.from(motorSelect.options).find(opt => opt.dataset.slug === motorSlug);
                 if (option) {
                     motorSelect.value = option.value;
+                    if (applyMotorId) applyMotorId.value = option.dataset.id || '';
                     updateSimulator(option.value);
                 }
             }

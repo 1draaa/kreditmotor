@@ -1,14 +1,14 @@
 <x-frontend-layout>
     <main class="pt-24 relative">
         <!-- Hero Section -->
-        <section class="relative min-h-[716px] flex items-center overflow-hidden">
+        <section class="relative min-h-[520px] lg:min-h-[716px] flex items-center overflow-hidden">
             <div class="absolute inset-0 z-0">
                 <div class="absolute inset-0 bg-gradient-to-r from-primary via-primary-container to-transparent z-10 opacity-90"></div>
                 <img alt="Presisi Mekanis" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4s3D4yjERMgiDkK6__YJQ4DzgFDdRyrqeHjS-EVubl_K638sHRI6x82VtOT3-XgKEJ5mTb1EwDuA4Ipco2021Xq6kuiq9OZY_Am689PGXmAetJc6bRlqocNvIqAU9FH30FdZGaBzJF7Oq8a4VpstMpEsZCkqNqRgwr9h3wLVVM7KFaPhxlkPbWKuQBBl76iYiWf-ZmOPsxiXcSCAREC8jlOr8Lz1JmZXU1fOoFcfQ2ESbbkZS-rS5BWjNZNNURjAEfAlkXxch4Daj"/>
             </div>
             <div class="relative z-20 max-w-7xl mx-auto px-6 py-20 w-full">
                 <div class="max-w-2xl">
-                    <h1 class="text-white font-headline font-extrabold text-6xl leading-[1.1] mb-6 tracking-tight">
+                    <h1 class="text-white font-headline font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[1.1] mb-6 tracking-tight">
                         Presisi <span class="text-on-primary-container">Mekanis</span> dalam Pembiayaan.
                     </h1>
                     <p class="text-blue-100/80 text-xl mb-10 leading-relaxed font-light">
@@ -206,7 +206,7 @@
                         <div class="bg-surface-container-low rounded-xl p-6">
                             <div class="flex justify-between items-center mb-1">
                                 <span class="text-xs font-bold text-slate-500 uppercase">Estimasi Cicilan Bulanan</span>
-                                <span class="material-symbols-outlined text-blue-500 text-sm cursor-pointer hover:text-blue-700" data-message="Bunga flat 8% per tahun.">info</span>
+                                <span class="material-symbols-outlined text-blue-500 text-sm cursor-help" title="Bunga flat 8% per tahun.">info</span>
                             </div>
                             <div id="installment-display" class="text-4xl font-headline font-black text-primary">Rp 0</div>
                             <p class="text-[10px] text-slate-400 mt-2 italic">*Tergantung pada persetujuan kredit dan verifikasi dealer.</p>
@@ -237,7 +237,7 @@
         <section class="bg-surface-container-low py-20">
             <div class="max-w-7xl mx-auto px-6">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="md:col-span-2 bg-primary rounded-3xl p-10 flex flex-col justify-between relative overflow-hidden text-white min-h-[300px]">
+                    <div class="md:col-span-2 bg-primary rounded-3xl p-6 sm:p-8 lg:p-10 flex flex-col justify-between relative overflow-hidden text-white min-h-[300px]">
                         <div class="relative z-10">
                             <h3 class="text-3xl font-headline font-extrabold mb-4">Keandalan Mekanis</h3>
                             <p class="text-blue-100 max-w-md">Setiap sepeda motor di inventaris kami menjalani pemeriksaan mekanis 120 poin oleh para ahli bersertifikat.</p>
@@ -254,13 +254,16 @@
                         </div>
                         <span class="absolute -right-20 -bottom-20 material-symbols-outlined text-[300px] opacity-10 rotate-12">settings_suggest</span>
                     </div>
-                    <div class="bg-on-tertiary-container rounded-3xl p-10 text-white flex flex-col items-center text-center justify-center">
+                    <div class="bg-on-tertiary-container rounded-3xl p-6 sm:p-8 lg:p-10 text-white flex flex-col items-center text-center justify-center">
                         <div class="mb-6 bg-white/20 p-4 rounded-full">
                             <span class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">account_balance</span>
                         </div>
                         <h3 class="text-2xl font-headline font-extrabold mb-2">Presisi Fintech</h3>
                         <p class="text-blue-50/80 text-sm">Penjaminan emisi otomatis untuk integrasi dealer tercepat di industri.</p>
-                        <button class="mt-8 bg-white text-primary font-bold px-6 py-2 rounded-full text-sm">Pelajari Lebih Lanjut</button>
+                        <a href="{{ route('pembiayaan') }}" class="mt-8 inline-flex items-center gap-2 bg-white text-primary font-bold px-6 py-2 rounded-full text-sm hover:bg-blue-50 transition-colors">
+                            Pelajari Lebih Lanjut
+                            <span class="material-symbols-outlined text-base">arrow_forward</span>
+                        </a>
                     </div>
                 </div>
             </div>

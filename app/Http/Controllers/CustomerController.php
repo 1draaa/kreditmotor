@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\Payment;
 use App\Models\User;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class CustomerController extends Controller
@@ -21,16 +23,16 @@ class CustomerController extends Controller
         $documents = [
             'ktp' => [
                 'status' => $this->getDocumentStatus($application?->dokumen_ktp, $application?->status),
-                'uploaded' => !empty($application?->dokumen_ktp)
+                'uploaded' => ! empty($application?->dokumen_ktp),
             ],
             'kk' => [
                 'status' => $this->getDocumentStatus($application?->dokumen_kk, $application?->status),
-                'uploaded' => !empty($application?->dokumen_kk)
+                'uploaded' => ! empty($application?->dokumen_kk),
             ],
             'slip_gaji' => [
                 'status' => $this->getDocumentStatus($application?->dokumen_slip_gaji, $application?->status),
-                'uploaded' => !empty($application?->dokumen_slip_gaji)
-            ]
+                'uploaded' => ! empty($application?->dokumen_slip_gaji),
+            ],
         ];
 
         $hasRejectedDocuments = $application?->status === 'perlu_unggah_ulang';
@@ -40,16 +42,16 @@ class CustomerController extends Controller
         $persentase_progres = 0;
         if ($application) {
             $status = $application->status;
-            
+
             $steps = [
                 'pending' => 0,
                 'verifikasi_admin' => 1,
                 'survey' => 2,
                 'approved' => 3,
-                'completed' => 4
+                'completed' => 4,
             ];
             $currentStep = $steps[$status] ?? 0;
-            
+
             $persentase_progres_arr = [0 => 0, 1 => 25, 2 => 50, 3 => 75, 4 => 100];
             $persentase_progres = $persentase_progres_arr[$currentStep] ?? 0;
         }
@@ -60,7 +62,17 @@ class CustomerController extends Controller
     public function pengajuan()
     {
         $applications = Application::where('user_id', Auth::id())->with('motor.galleries')->latest()->get();
+
         return view('customer.pengajuan', compact('applications'));
+    }
+
+    public function showApplication(int $id)
+    {
+        $application = Application::where('user_id', Auth::id())
+            ->with(['motor.galleries', 'leasing'])
+            ->findOrFail($id);
+
+        return view('customer.pengajuan.show', compact('application'));
     }
 
     private function getDocumentStatus(?string $documentPath, ?string $applicationStatus): string
@@ -96,11 +108,39 @@ class CustomerController extends Controller
         return view('customer.profile');
     }
 
+    public function pembayaran()
+    {
+        $payments = Payment::where('user_id', Auth::id())
+            ->with(['application.motor'])
+            ->latest('paid_at')
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $applications = Application::where('user_id', Auth::id())
+            ->with('motor')
+            ->withSum('payments', 'amount')
+            ->latest()
+            ->get()
+            ->map(function (Application $application) {
+                $application->total_tagihan = $application->down_payment
+                    + ($application->monthly_installment * $application->tenor);
+                $application->total_dibayar = (int) ($application->payments_sum_amount ?? 0);
+                $application->sisa_tagihan = max(0, $application->total_tagihan - $application->total_dibayar);
+
+                return $application;
+            });
+
+        return view('customer.pembayaran', compact('payments', 'applications'));
+    }
+
     public function updateProfile(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . Auth::id(),
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore(Auth::id())],
+            'nik' => ['nullable', 'string', 'size:16', Rule::unique('users', 'nik')->ignore(Auth::id())],
+            'whatsapp' => ['nullable', 'string', 'min:10', 'max:15', Rule::unique('users', 'whatsapp')->ignore(Auth::id())],
         ]);
 
         /** @var User $user */
@@ -108,6 +148,8 @@ class CustomerController extends Controller
         $user->update([
             'name' => $request->input('name'),
             'email' => $request->input('email'),
+            'nik' => $request->input('nik'),
+            'whatsapp' => $request->input('whatsapp'),
         ]);
 
         return back()->with('success', 'Profil berhasil diperbarui!');
@@ -138,7 +180,7 @@ class CustomerController extends Controller
         /** @var User $user */
         $user = Auth::user();
         Auth::logout();
-        
+
         $user->delete();
 
         $request->session()->invalidate();

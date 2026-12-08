@@ -84,6 +84,9 @@
         .tonal-transition {
             transition: background-color 0.3s ease;
         }
+        [x-cloak] {
+            display: none !important;
+        }
     </style>
 </head>
 <body class="bg-background text-on-background font-body antialiased">
@@ -128,34 +131,12 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            // --- Common Event Listeners ---
-            document.querySelectorAll('a[href="#"], button:not([id$="-slider"]):not(.btn-select-motor), [data-message]').forEach(el => {
-                el.addEventListener('click', (e) => {
-                    if (el.getAttribute('href') === '#') e.preventDefault();
-                    
-                    let message = el.getAttribute('data-message');
-                    if (!message) {
-                        const text = el.innerText.trim();
-                        message = text ? `Fitur "${text}" sedang dalam pengembangan.` : "Aksi berhasil dipicu!";
-                    }
-                    showToast(message);
-                });
-            });
-
-            const searchInput = document.querySelector('input[placeholder="Cari model..."]');
-            if(searchInput) {
-                searchInput.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        if(searchInput.value.trim()) {
-                            showToast(`Mencari motor: "${searchInput.value}"`);
-                            searchInput.value = '';
-                        } else {
-                            showToast(`Silakan masukkan kata kunci pencarian.`, 'error');
-                        }
-                    }
-                });
-            }
+            @if(session('success'))
+                showToast(@json(session('success')), 'success');
+            @endif
+            @if(session('error'))
+                showToast(@json(session('error')), 'error');
+            @endif
         });
     </script>
     @stack('scripts')

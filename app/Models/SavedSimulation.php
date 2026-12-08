@@ -8,6 +8,7 @@ class SavedSimulation extends Model
 {
     protected $fillable = [
         'user_id',
+        'motor_id',
         'motor_name',
         'price',
         'dp',

@@ -24,7 +24,7 @@
                     <tr>
                         <th class="text-left px-8 py-5 text-sm font-black text-slate-700 uppercase tracking-wider">Nama</th>
                         <th class="text-left px-8 py-5 text-sm font-black text-slate-700 uppercase tracking-wider">Email</th>
-                        <th class="text-left px-8 py-5 text-sm font-black text-slate-700 uppercase tracking-wider">Telepon</th>
+                        <th class="text-left px-8 py-5 text-sm font-black text-slate-700 uppercase tracking-wider">WhatsApp</th>
                         <th class="text-left px-8 py-5 text-sm font-black text-slate-700 uppercase tracking-wider">Role</th>
                         <th class="text-left px-8 py-5 text-sm font-black text-slate-700 uppercase tracking-wider">Tanggal Daftar</th>
                         <th class="text-left px-8 py-5 text-sm font-black text-slate-700 uppercase tracking-wider">Aksi</th>
@@ -45,7 +45,7 @@
                                 <span class="text-slate-700 font-semibold">{{ $user->email }}</span>
                             </td>
                             <td class="px-8 py-5">
-                                <span class="text-slate-700 font-semibold">{{ $user->phone ?? '-' }}</span>
+                                <span class="text-slate-700 font-semibold">{{ $user->whatsapp ?? '-' }}</span>
                             </td>
                             <td class="px-8 py-5">
                                 <span class="inline-flex items-center px-4 py-2 rounded-2xl text-sm font-black {{ $user->role === 'admin' ? 'bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800' : 'bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-800' }}">

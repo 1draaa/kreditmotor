@@ -1,23 +1,34 @@
 <x-layouts::customer :title="__('Pengaturan Akun')">
     <!-- Header -->
-    <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200 px-10 py-8 sticky top-0 z-40">
-        <div class="flex justify-between items-center">
+    <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200 px-4 lg:px-10 py-6 lg:py-8 sticky top-16 lg:top-0 z-40">
+        <div class="flex justify-between items-center gap-4">
             <div>
-                <h2 class="text-4xl font-extrabold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">Pengaturan Akun</h2>
-                <p class="text-slate-500 mt-2 font-medium">Kelola informasi profil dan keamanan akun Anda</p>
+                <h2 class="text-2xl lg:text-4xl font-extrabold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">Pengaturan Akun</h2>
+                <p class="text-sm lg:text-base text-slate-500 mt-1 lg:mt-2 font-medium">Kelola informasi profil dan keamanan akun Anda</p>
             </div>
-            <div class="flex items-center gap-6">
-                <button class="relative p-4 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 rounded-2xl transition-all duration-300 shadow-sm hover:shadow">
-                    <span class="material-symbols-outlined text-2xl">notifications</span>
-                </button>
+            <div class="flex items-center gap-3 lg:gap-6">
+                <a href="{{ route('customer.pengajuan') }}" class="relative p-3 lg:p-4 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 rounded-2xl transition-all duration-300 shadow-sm hover:shadow" title="Lihat pengajuan saya">
+                    <span class="material-symbols-outlined text-xl lg:text-2xl">notifications</span>
+                </a>
             </div>
         </div>
     </header>
 
-    <div class="p-10">
+    <div class="p-4 lg:p-10">
         @if(session('success'))
-            <div class="mb-8 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 text-emerald-700 px-6 py-4 rounded-2xl shadow-lg">
+            <div class="mb-6 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 text-emerald-700 px-5 py-4 rounded-2xl shadow-lg">
                 <p class="font-semibold">{{ session('success') }}</p>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="mb-6 bg-rose-50 border border-rose-200 text-rose-700 px-5 py-4 rounded-2xl">
+                <p class="font-bold mb-1">Periksa kembali data Anda:</p>
+                <ul class="list-disc list-inside text-sm space-y-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
@@ -30,7 +41,7 @@
                     </div>
                     <div>
                         <h2 class="text-2xl font-extrabold text-slate-900">Informasi Profil</h2>
-                        <p class="text-slate-500">Perbarui nama dan email Anda</p>
+                        <p class="text-slate-500">Perbarui nama, email, NIK, dan nomor WhatsApp Anda</p>
                     </div>
                 </div>
 

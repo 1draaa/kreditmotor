@@ -1,19 +1,19 @@
 <x-layouts::customer :title="__('Review Pengajuan')">
     <!-- Header -->
-    <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200 px-10 py-8 sticky top-0 z-40">
+    <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200 px-4 lg:px-10 py-6 lg:py-8 sticky top-16 lg:top-0 z-40">
         <div class="flex justify-between items-center">
             <div>
                 <a href="{{ route('katalog') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-2">
                     <span class="material-symbols-outlined">arrow_back</span>
                     Kembali ke Katalog
                 </a>
-                <h2 class="text-4xl font-extrabold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">Review Pengajuan Anda</h2>
-                <p class="text-slate-500 mt-2 font-medium">Pastikan semua data pengajuan sudah benar sebelum melanjutkan.</p>
+                <h2 class="text-2xl lg:text-4xl font-extrabold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">Review Pengajuan Anda</h2>
+                <p class="text-sm lg:text-base text-slate-500 mt-1 lg:mt-2 font-medium">Pastikan semua data pengajuan sudah benar sebelum melanjutkan.</p>
             </div>
         </div>
     </header>
 
-    <div class="p-10">
+    <div class="p-4 lg:p-10">
         @if(session('error'))
             <div class="mb-10 bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-200 text-rose-700 px-6 py-4 rounded-2xl shadow-lg">
                 <p class="font-bold">{{ session('error') }}</p>
@@ -62,7 +62,7 @@
             <!-- Form Konfirmasi & Ringkasan -->
             <div class="lg:col-span-1 space-y-6">
                 <!-- Form -->
-                <form action="{{ route('pengajuan.store') }}" method="POST" class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-10">
+                <form action="{{ route('pengajuan.store') }}" method="POST" class="bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 lg:p-10">
                     @csrf
                     <input type="hidden" name="motor_id" value="{{ $motor->id }}">
                     <input type="hidden" name="dp" value="{{ $dp }}">
@@ -109,7 +109,7 @@
                             >
                                 <option value="" disabled selected>Pilih mitra leasing...</option>
                                 @foreach($leasings as $leasing)
-                                    <option value="{{ $leasing->id }}" data-bunga="{{ $leasing->interest_rate }}">
+                                    <option value="{{ $leasing->id }}" data-bunga="{{ $leasing->interest_rate }}" {{ old('leasing_id') == $leasing->id ? 'selected' : '' }}>
                                         {{ $leasing->name }} (Bunga {{ $leasing->interest_rate }}% p.a)
                                     </option>
                                 @endforeach

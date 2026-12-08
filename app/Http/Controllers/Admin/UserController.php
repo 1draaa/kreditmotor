@@ -13,9 +13,10 @@ class UserController extends Controller
     public function __construct()
     {
         $this->middleware(function ($request, $next) {
-            if (!Auth::check() || Auth::user()->role !== 'admin') {
+            if (! Auth::check() || Auth::user()->role !== 'admin') {
                 abort(403, 'Anda tidak memiliki akses ke halaman ini.');
             }
+
             return $next($request);
         });
     }
@@ -23,6 +24,7 @@ class UserController extends Controller
     public function index()
     {
         $users = User::latest()->paginate(10);
+
         return view('admin.users.index', compact('users'));
     }
 
@@ -36,7 +38,8 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'phone' => 'nullable|string|max:20',
+            'nik' => 'nullable|string|size:16|unique:users,nik',
+            'whatsapp' => 'nullable|string|min:10|max:15|unique:users,whatsapp',
             'role' => 'required|in:admin,customer',
             'password' => 'required|string|min:8|confirmed',
         ]);
@@ -44,7 +47,8 @@ class UserController extends Controller
         User::create([
             'name' => $request->input('name'),
             'email' => $request->input('email'),
-            'phone' => $request->input('phone'),
+            'nik' => $request->input('nik'),
+            'whatsapp' => $request->input('whatsapp'),
             'role' => $request->input('role'),
             'password' => Hash::make($request->input('password')),
             'email_verified_at' => now(),
@@ -56,6 +60,7 @@ class UserController extends Controller
     public function edit(int $id)
     {
         $user = User::findOrFail($id);
+
         return view('admin.users.edit', compact('user'));
     }
 
@@ -65,8 +70,9 @@ class UserController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string|max:20',
+            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
+            'nik' => 'nullable|string|size:16|unique:users,nik,'.$user->id,
+            'whatsapp' => 'nullable|string|min:10|max:15|unique:users,whatsapp,'.$user->id,
             'role' => 'required|in:admin,customer',
             'password' => 'nullable|string|min:8|confirmed',
         ]);
@@ -74,7 +80,8 @@ class UserController extends Controller
         $data = [
             'name' => $request->input('name'),
             'email' => $request->input('email'),
-            'phone' => $request->input('phone'),
+            'nik' => $request->input('nik'),
+            'whatsapp' => $request->input('whatsapp'),
             'role' => $request->input('role'),
         ];
 
@@ -90,7 +97,7 @@ class UserController extends Controller
     public function destroy(int $id)
     {
         $user = User::findOrFail($id);
-        
+
         if ($user->id === Auth::id()) {
             return redirect()->back()->with('error', 'Anda tidak bisa menghapus akun sendiri.');
         }

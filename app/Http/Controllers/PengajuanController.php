@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Motor;
-use App\Models\Leasing;
 use App\Models\Application;
+use App\Models\Leasing;
+use App\Models\Motor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,15 +12,23 @@ class PengajuanController extends Controller
 {
     public function create(Request $request)
     {
+        if (! $request->filled('motor_id')) {
+            return redirect()->route('katalog')->with('error', 'Silakan pilih motor terlebih dahulu melalui halaman simulasi.');
+        }
+
         $request->validate([
             'motor_id' => 'required|integer|exists:motors,id',
-            'dp' => 'required|numeric',
-            'tenor' => 'required|integer',
+            'dp' => 'required|numeric|min:0',
+            'tenor' => 'required|integer|min:12|max:60',
         ]);
 
-        $motor = Motor::findOrFail($request->motor_id);
-        $leasings = Leasing::where('is_active', true)->get();
-        
+        $motor = Motor::with('galleries')->where('is_available', true)->findOrFail($request->motor_id);
+        $leasings = Leasing::where('is_active', true)->orderBy('name')->get();
+
+        if ($leasings->isEmpty()) {
+            return redirect()->route('simulasi')->with('error', 'Belum ada mitra leasing aktif. Silakan hubungi admin.');
+        }
+
         $dp = $request->dp;
         $tenor = $request->tenor;
 
@@ -32,21 +40,26 @@ class PengajuanController extends Controller
         $request->validate([
             'motor_id' => 'required|integer|exists:motors,id',
             'leasing_id' => 'required|integer|exists:leasings,id',
-            'dp' => 'required|numeric',
+            'dp' => 'required|numeric|min:0',
             'tenor' => 'required|integer|min:12|max:60',
         ]);
 
-        $motor = Motor::findOrFail($request->motor_id);
-        $leasing = Leasing::findOrFail($request->leasing_id);
-        
+        $motor = Motor::where('is_available', true)->findOrFail($request->motor_id);
+        $leasing = Leasing::where('is_active', true)->findOrFail($request->leasing_id);
+
         $dp = $request->dp;
         $tenor = $request->tenor;
+
+        if ($dp >= $motor->price) {
+            return back()->with('error', 'Uang muka tidak boleh lebih besar atau sama dengan harga motor.');
+        }
+
         $pokokHutang = $motor->price - $dp;
         $totalBunga = $pokokHutang * ($leasing->interest_rate / 100) * ($tenor / 12);
         $cicilanBulanan = round(($pokokHutang + $totalBunga) / $tenor);
 
         $application = Application::create([
-            'application_number' => 'APP-' . strtoupper(uniqid()),
+            'application_number' => 'APP-'.strtoupper(uniqid()),
             'user_id' => Auth::id(),
             'motor_id' => $request->motor_id,
             'leasing_id' => $request->leasing_id,

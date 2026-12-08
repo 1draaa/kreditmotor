@@ -6,7 +6,7 @@
                 <h1 class="text-3xl md:text-5xl font-headline font-black text-white mb-8">Ada yang bisa kami bantu?</h1>
                 <div class="relative max-w-2xl mx-auto">
                     <span class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-2xl">search</span>
-                    <input type="text" placeholder="Cari bantuan (misal: cara bayar, syarat kredit...)" class="w-full py-5 pl-14 pr-6 rounded-2xl bg-white border-none focus:ring-4 focus:ring-secondary/30 text-primary font-medium shadow-2xl">
+                    <input id="faq-search" type="search" placeholder="Cari bantuan (misal: cara bayar, syarat kredit...)" class="w-full py-5 pl-14 pr-6 rounded-2xl bg-white border-none focus:ring-4 focus:ring-secondary/30 text-primary font-medium shadow-2xl">
                 </div>
             </div>
             <!-- Decorative circles -->
@@ -30,7 +30,7 @@
                             Proses Kredit
                         </h3>
                         <div class="space-y-4">
-                            <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                            <div class="faq-item bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm" data-search="berapa lama proses persetujuan kredit pengajuan verifikasi">
                                 <button @click="activeAccordion === 1 ? activeAccordion = null : activeAccordion = 1" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 transition-colors">
                                     <span class="font-bold text-primary">Berapa lama proses persetujuan kredit?</span>
                                     <span class="material-symbols-outlined transition-transform duration-300" :class="activeAccordion === 1 ? 'rotate-180' : ''">expand_more</span>
@@ -39,7 +39,7 @@
                                     Proses persetujuan biasanya memakan waktu 1-3 hari kerja setelah semua dokumen persyaratan dinyatakan lengkap oleh tim analis kami dan pihak leasing.
                                 </div>
                             </div>
-                            <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                            <div class="faq-item bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm" data-search="luar kota domisili wilayah pengajuan kredit cabang">
                                 <button @click="activeAccordion === 2 ? activeAccordion = null : activeAccordion = 2" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 transition-colors">
                                     <span class="font-bold text-primary">Apakah saya bisa mengajukan kredit jika berdomisili di luar kota?</span>
                                     <span class="material-symbols-outlined transition-transform duration-300" :class="activeAccordion === 2 ? 'rotate-180' : ''">expand_more</span>
@@ -58,7 +58,7 @@
                             Pembayaran
                         </h3>
                         <div class="space-y-4">
-                            <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                            <div class="faq-item bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm" data-search="metode pembayaran transfer bank virtual account atm mobile banking alfamart indomaret">
                                 <button @click="activeAccordion === 3 ? activeAccordion = null : activeAccordion = 3" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 transition-colors">
                                     <span class="font-bold text-primary">Metode pembayaran apa saja yang tersedia?</span>
                                     <span class="material-symbols-outlined transition-transform duration-300" :class="activeAccordion === 3 ? 'rotate-180' : ''">expand_more</span>
@@ -77,7 +77,7 @@
                             Kondisi Unit
                         </h3>
                         <div class="space-y-4">
-                            <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                            <div class="faq-item bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm" data-search="motor dijual inspeksi kondisi unit mesin kelistrikan surat">
                                 <button @click="activeAccordion === 4 ? activeAccordion = null : activeAccordion = 4" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 transition-colors">
                                     <span class="font-bold text-primary">Apakah motor yang dijual sudah melalui inspeksi?</span>
                                     <span class="material-symbols-outlined transition-transform duration-300" :class="activeAccordion === 4 ? 'rotate-180' : ''">expand_more</span>
@@ -102,7 +102,7 @@
                         </div>
                         <h4 class="font-bold text-primary mb-2">WhatsApp</h4>
                         <p class="text-slate-500 text-sm mb-6">Respon cepat via chat</p>
-                        <a href="#" class="inline-block w-full py-3 bg-green-500 text-white rounded-xl font-bold hover:bg-green-600 transition-colors">Chat Sekarang</a>
+                        <a href="https://wa.me/6281234567890?text=Halo%20MotoLease%2C%20saya%20ingin%20bertanya%20tentang%20pembiayaan%20motor." target="_blank" rel="noopener noreferrer" class="inline-block w-full py-3 bg-green-500 text-white rounded-xl font-bold hover:bg-green-600 transition-colors">Chat Sekarang</a>
                     </div>
                     <div class="bg-surface p-8 rounded-3xl text-center border border-slate-100 group hover:shadow-xl transition-all duration-500">
                         <div class="w-16 h-16 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
@@ -125,31 +125,50 @@
         </section>
 
         <!-- Contact Form Section -->
-        <section class="py-24 px-6 bg-surface">
+        <section id="kontak" class="py-24 px-6 bg-surface scroll-mt-24">
             <div class="max-w-3xl mx-auto">
                 <div class="bg-white rounded-[2.5rem] p-8 md:p-12 shadow-2xl shadow-primary/5 border border-slate-50">
                     <div class="text-center mb-10">
                         <h2 class="text-3xl font-headline font-black text-primary mb-2">Kirim Pesan</h2>
                         <p class="text-slate-400">Punya pertanyaan khusus? Tim kami siap membantu Anda.</p>
                     </div>
-                    <form action="#" class="space-y-6">
+
+                    @if(session('success'))
+                        <div class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-700 px-5 py-4 rounded-xl font-semibold">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+                    @if($errors->any())
+                        <div class="mb-6 bg-rose-50 border border-rose-200 text-rose-700 px-5 py-4 rounded-xl">
+                            <p class="font-bold mb-1">Periksa kembali data Anda:</p>
+                            <ul class="list-disc list-inside text-sm">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form action="{{ route('bantuan.store') }}" method="POST" class="space-y-6">
+                        @csrf
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div class="space-y-2">
-                                <label class="text-xs font-bold text-primary uppercase ml-1">Nama Lengkap</label>
-                                <input type="text" class="w-full bg-surface border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 transition-all" placeholder="John Doe">
+                                <label for="contact-name" class="text-xs font-bold text-primary uppercase ml-1">Nama Lengkap</label>
+                                <input id="contact-name" name="name" type="text" value="{{ old('name', auth()->user()->name ?? '') }}" required class="w-full bg-surface border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 transition-all" placeholder="John Doe">
                             </div>
                             <div class="space-y-2">
-                                <label class="text-xs font-bold text-primary uppercase ml-1">Email</label>
-                                <input type="email" class="w-full bg-surface border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 transition-all" placeholder="john@example.com">
+                                <label for="contact-email" class="text-xs font-bold text-primary uppercase ml-1">Email</label>
+                                <input id="contact-email" name="email" type="email" value="{{ old('email', auth()->user()->email ?? '') }}" required class="w-full bg-surface border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 transition-all" placeholder="john@example.com">
                             </div>
                         </div>
                         <div class="space-y-2">
-                            <label class="text-xs font-bold text-primary uppercase ml-1">Subjek</label>
-                            <input type="text" class="w-full bg-surface border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Tanya stok motor moge...">
+                            <label for="contact-subject" class="text-xs font-bold text-primary uppercase ml-1">Subjek</label>
+                            <input id="contact-subject" name="subject" type="text" value="{{ old('subject', request('subject')) }}" required class="w-full bg-surface border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Tanya stok motor moge...">
                         </div>
                         <div class="space-y-2">
-                            <label class="text-xs font-bold text-primary uppercase ml-1">Pesan</label>
-                            <textarea rows="4" class="w-full bg-surface border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Tuliskan pesan Anda di sini..."></textarea>
+                            <label for="contact-message" class="text-xs font-bold text-primary uppercase ml-1">Pesan</label>
+                            <textarea id="contact-message" name="message" rows="4" required class="w-full bg-surface border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Tuliskan pesan Anda di sini...">{{ old('message') }}</textarea>
                         </div>
                         <button type="submit" class="w-full bg-primary text-white py-5 rounded-2xl font-black text-lg hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-primary/20">
                             KIRIM PESAN SEKARANG
@@ -171,4 +190,21 @@
             </div>
         </section>
     </main>
+
+    @push('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const search = document.getElementById('faq-search');
+                if (!search) return;
+
+                search.addEventListener('input', () => {
+                    const keyword = search.value.toLowerCase().trim();
+                    document.querySelectorAll('.faq-item').forEach((item) => {
+                        const haystack = (item.dataset.search || '').toLowerCase() + ' ' + item.innerText.toLowerCase();
+                        item.style.display = keyword === '' || haystack.includes(keyword) ? '' : 'none';
+                    });
+                });
+            });
+        </script>
+    @endpush
 </x-frontend-layout>

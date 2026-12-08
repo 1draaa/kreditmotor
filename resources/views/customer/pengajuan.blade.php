@@ -1,15 +1,15 @@
 <x-layouts::customer :title="__('Pengajuan Kredit Saya')">
     <!-- Header -->
-    <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200 px-10 py-8 sticky top-0 z-40">
+    <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200 px-4 lg:px-10 py-6 lg:py-8 sticky top-16 lg:top-0 z-40">
         <div class="flex justify-between items-center">
             <div>
-                <h2 class="text-4xl font-extrabold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">{{ __('Pengajuan Kredit Saya') }}</h2>
-                <p class="text-slate-500 mt-2 font-medium">{{ __('Pantau riwayat dan status pengajuan pembiayaan motor Anda.') }}</p>
+                <h2 class="text-2xl lg:text-4xl font-extrabold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">{{ __('Pengajuan Kredit Saya') }}</h2>
+                <p class="text-sm lg:text-base text-slate-500 mt-1 lg:mt-2 font-medium">{{ __('Pantau riwayat dan status pengajuan pembiayaan motor Anda.') }}</p>
             </div>
         </div>
     </header>
 
-    <div class="p-10">
+    <div class="p-4 lg:p-10">
         @if(session('success'))
             <div class="mb-8 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 text-emerald-700 px-6 py-4 rounded-2xl shadow-lg">
                 <p class="font-bold">{{ session('success') }}</p>
@@ -20,17 +20,21 @@
             function getStatusLabel($status) {
                 return match($status) {
                     'pending' => 'Menunggu Verifikasi',
+                    'verifikasi_admin' => 'Verifikasi Admin',
+                    'perlu_unggah_ulang' => 'Perlu Unggah Ulang',
                     'survey' => 'Survei Lapangan',
                     'approved' => 'Disetujui',
                     'rejected' => 'Ditolak',
                     'completed' => 'Selesai',
-                    default => ucfirst($status)
+                    default => ucfirst(str_replace('_', ' ', $status))
                 };
             }
 
             function getStatusColor($status) {
                 return match($status) {
                     'pending' => 'bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800',
+                    'verifikasi_admin' => 'bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800',
+                    'perlu_unggah_ulang' => 'bg-gradient-to-r from-rose-100 to-pink-100 text-rose-800',
                     'survey' => 'bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800',
                     'approved' => 'bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-800',
                     'rejected' => 'bg-gradient-to-r from-rose-100 to-pink-100 text-rose-800',
@@ -106,10 +110,10 @@
                                     <p class="text-2xl font-black text-slate-900">{{ $app->tenor }} Bulan</p>
                                 </div>
                             @endif
-                            @if($app->monthly_payment)
+                            @if($app->monthly_installment)
                                 <div class="text-center md:text-left">
                                     <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">{{ __('Angsuran/Bulan') }}</p>
-                                    <p class="text-2xl font-black text-slate-900">{{ formatCurrency($app->monthly_payment) }}</p>
+                                    <p class="text-2xl font-black text-slate-900">{{ formatCurrency($app->monthly_installment) }}</p>
                                 </div>
                             @endif
                         </div>
@@ -120,9 +124,9 @@
                                 {{ getStatusLabel($app->status) }}
                             </span>
                             <div class="flex gap-3 w-full md:w-auto">
-                                <button class="px-5 py-3 border border-slate-300 text-slate-700 bg-white rounded-2xl font-semibold hover:bg-slate-50 transition-all duration-300">
+                                <a href="{{ route('customer.pengajuan.show', $app->id) }}" class="inline-flex items-center justify-center px-5 py-3 border border-slate-300 text-slate-700 bg-white rounded-2xl font-semibold hover:bg-slate-50 transition-all duration-300">
                                     {{ __('Lihat Progres') }}
-                                </button>
+                                </a>
                                 @if($app->status === 'pending')
                                     <form action="{{ route('customer.pengajuan.destroy', $app) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus pengajuan ini?');" class="w-full md:w-auto">
                                         @csrf

@@ -10,11 +10,12 @@ class SimulationController extends Controller
 {
     public function store(Request $request)
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return response()->json(['message' => 'Silakan login terlebih dahulu untuk menyimpan simulasi.'], 401);
         }
 
         $validated = $request->validate([
+            'motor_id' => 'nullable|exists:motors,id',
             'motor_name' => 'required|string',
             'price' => 'required|numeric',
             'dp' => 'required|numeric',
@@ -26,14 +27,34 @@ class SimulationController extends Controller
 
         return response()->json([
             'message' => 'Simulasi kredit berhasil disimpan!',
-            'simulation' => $simulation
+            'simulation' => $simulation,
         ]);
     }
 
     public function index()
     {
         $simulations = Auth::user()->savedSimulations()->latest()->get();
-        return view('dashboard', compact('simulations'));
+
+        $applications = Auth::user()->applications()
+            ->with(['motor', 'leasing'])
+            ->latest()
+            ->get();
+
+        $stats = [
+            'total' => $applications->count(),
+            'pending' => $applications->whereIn('status', ['pending', 'verifikasi_admin', 'perlu_unggah_ulang'])->count(),
+            'approved' => $applications->whereIn('status', ['approved', 'completed'])->count(),
+            'rejected' => $applications->where('status', 'rejected')->count(),
+        ];
+
+        return view('dashboard', compact('simulations', 'applications', 'stats'));
+    }
+
+    public function history()
+    {
+        $simulations = Auth::user()->savedSimulations()->latest()->get();
+
+        return view('customer.riwayat-simulasi', compact('simulations'));
     }
 
     public function destroy(SavedSimulation $savedSimulation)

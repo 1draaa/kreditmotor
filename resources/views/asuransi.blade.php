@@ -73,9 +73,9 @@
                                     Tanggung Jawab Hukum Pihak ke-3
                                 </li>
                             </ul>
-                            <button class="w-full py-4 bg-secondary text-primary rounded-xl font-black hover:scale-[1.02] transition-transform shadow-lg shadow-secondary/10">
+                            <a href="{{ route('bantuan', ['subject' => 'Upgrade ke All Risk']) }}#kontak" class="block w-full text-center py-4 bg-secondary text-primary rounded-xl font-black hover:scale-[1.02] transition-transform shadow-lg shadow-secondary/10">
                                 UPGRADE KE ALL RISK
-                            </button>
+                            </a>
                         </div>
                     </div>
                 </div>

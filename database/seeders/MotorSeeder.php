@@ -2,10 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-
 use App\Models\Motor;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 class MotorSeeder extends Seeder
@@ -38,7 +36,7 @@ class MotorSeeder extends Seeder
 
         foreach ($motors as $motor) {
             $motor['slug'] = Str::slug($motor['name']);
-            Motor::create($motor);
+            Motor::updateOrCreate(['slug' => $motor['slug']], $motor);
         }
     }
 }

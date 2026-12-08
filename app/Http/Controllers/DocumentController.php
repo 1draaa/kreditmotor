@@ -3,19 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
-use App\Models\Motor;
 use App\Models\Leasing;
+use App\Models\Motor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class DocumentController extends Controller
 {
     public function create(Request $request)
     {
         $motor = Motor::find($request->motor_id) ?? Motor::where('slug', 'honda-beat-street-cbs')->first();
-        
-        if (!$motor) {
+
+        if (! $motor) {
             $motor = Motor::create([
                 'name' => 'Honda Beat Street CBS',
                 'slug' => 'honda-beat-street-cbs',
@@ -27,7 +26,7 @@ class DocumentController extends Controller
                 'tax_status' => 'Hidup',
                 'grade' => 'A',
                 'image' => 'https://images.unsplash.com/photo-1558618666-fcd2585cd64?q=80&w=2070&auto=format&fit=crop',
-                'is_available' => true
+                'is_available' => true,
             ]);
         }
 
@@ -36,22 +35,22 @@ class DocumentController extends Controller
 
         $request->validate([
             'motor_id' => 'nullable|integer',
-            'dp' => 'nullable|numeric|min:' . $minDp . '|max:' . $maxDp,
+            'dp' => 'nullable|numeric|min:'.$minDp.'|max:'.$maxDp,
             'tenor' => 'nullable|integer',
         ]);
 
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('login');
         }
 
         $leasing = Leasing::where('slug', 'adira-finance')->first();
-        
-        if (!$leasing) {
+
+        if (! $leasing) {
             $leasing = Leasing::create([
                 'name' => 'Adira Finance',
                 'slug' => 'adira-finance',
                 'interest_rate' => 8.00,
-                'is_active' => true
+                'is_active' => true,
             ]);
         }
 
@@ -65,10 +64,10 @@ class DocumentController extends Controller
             ->latest()
             ->first();
 
-        if (!$application) {
+        if (! $application) {
             $application = Application::create([
                 'user_id' => Auth::id(),
-                'application_number' => 'APP-' . strtoupper(uniqid()),
+                'application_number' => 'APP-'.strtoupper(uniqid()),
                 'motor_id' => $motor->id,
                 'leasing_id' => $leasing->id,
                 'customer_name' => Auth::user()->name,
@@ -78,7 +77,7 @@ class DocumentController extends Controller
                 'down_payment' => $downPayment,
                 'tenor' => $tenor,
                 'monthly_installment' => $monthlyInstallment,
-                'status' => 'pending'
+                'status' => 'pending',
             ]);
         } else {
             $application->update([
@@ -139,8 +138,8 @@ class DocumentController extends Controller
         ]);
 
         $motor = Motor::where('slug', 'honda-beat-street-cbs')->first();
-        
-        if (!$motor) {
+
+        if (! $motor) {
             $motor = Motor::create([
                 'name' => 'Honda Beat Street CBS',
                 'slug' => 'honda-beat-street-cbs',
@@ -152,18 +151,18 @@ class DocumentController extends Controller
                 'tax_status' => 'Hidup',
                 'grade' => 'A',
                 'image' => 'https://images.unsplash.com/photo-1558618666-fcd2585cd64?q=80&w=2070&auto=format&fit=crop',
-                'is_available' => true
+                'is_available' => true,
             ]);
         }
 
         $leasing = Leasing::where('slug', 'adira-finance')->first();
-        
-        if (!$leasing) {
+
+        if (! $leasing) {
             $leasing = Leasing::create([
                 'name' => 'Adira Finance',
                 'slug' => 'adira-finance',
                 'interest_rate' => 8.00,
-                'is_active' => true
+                'is_active' => true,
             ]);
         }
 
@@ -171,20 +170,20 @@ class DocumentController extends Controller
             ->latest()
             ->first();
 
-        if (!$application) {
+        if (! $application) {
             $application = Application::create([
                 'user_id' => Auth::id(),
-                'application_number' => 'APP-' . strtoupper(uniqid()),
+                'application_number' => 'APP-'.strtoupper(uniqid()),
                 'motor_id' => $motor->id,
                 'leasing_id' => $leasing->id,
                 'customer_name' => Auth::user()->name,
-                'customer_phone' => Auth::user()->whatsapp,
+                'customer_phone' => Auth::user()->whatsapp ?? '-',
                 'customer_email' => Auth::user()->email,
                 'customer_address' => '-',
                 'down_payment' => 0,
                 'tenor' => 12,
                 'monthly_installment' => 0,
-                'status' => 'pending'
+                'status' => 'pending',
             ]);
         }
 
@@ -217,8 +216,11 @@ class DocumentController extends Controller
         $application->update($documentData);
 
         $requiredDocsUploaded = $application->dokumen_ktp && $application->dokumen_kk && $application->dokumen_slip_gaji;
-        if ($requiredDocsUploaded && $application->status === 'pending') {
-            $application->update(['status' => 'pending']);
+        if ($requiredDocsUploaded && in_array($application->status, ['pending', 'perlu_unggah_ulang'], true)) {
+            $application->update([
+                'status' => 'verifikasi_admin',
+                'catatan_admin' => null,
+            ]);
         }
 
         return redirect()->back()->with('success', 'Dokumen berhasil diunggah!');

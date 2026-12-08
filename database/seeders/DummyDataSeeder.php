@@ -2,50 +2,65 @@
 
 namespace Database\Seeders;
 
-use App\Models\Motor;
 use App\Models\Leasing;
+use App\Models\Motor;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DummyDataSeeder extends Seeder
 {
     public function run(): void
     {
-        Leasing::firstOrCreate(
-            ['id' => 1],
-            ['name' => 'Adira Finance', 'interest_rate' => 8.5]
-        );
-
-        Leasing::firstOrCreate(
-            ['id' => 2],
-            ['name' => 'BFI Finance', 'interest_rate' => 9.0]
-        );
-
-        Motor::firstOrCreate(
-            ['id' => 1],
+        Leasing::updateOrCreate(
+            ['slug' => 'adira-finance'],
             [
+                'name' => 'Adira Finance',
+                'interest_rate' => 8.50,
+                'is_active' => true,
+            ]
+        );
+
+        Leasing::updateOrCreate(
+            ['slug' => 'bfi-finance'],
+            [
+                'name' => 'BFI Finance',
+                'interest_rate' => 9.00,
+                'is_active' => true,
+            ]
+        );
+
+        $motors = [
+            [
+                'name' => 'Honda Beat Street CBS',
                 'brand' => 'Honda',
-                'model' => 'Beat Street CBS',
                 'type' => 'Matic',
                 'year' => 2023,
                 'price' => 15500000,
-                'mileage' => 3200,
-                'image' => 'https://images.unsplash.com/photo-1558618666-fcd2585cd64?q=80&w=2070&auto=format&fit=crop',
-                'status' => 'available'
-            ]
-        );
-
-        Motor::firstOrCreate(
-            ['id' => 2],
+                'odometer' => 3200,
+                'tax_status' => 'Hidup (09/2026)',
+                'grade' => 'A',
+                'image' => 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=2070&auto=format&fit=crop',
+                'description' => 'Unit contoh untuk pengujian aplikasi.',
+                'is_available' => true,
+            ],
             [
+                'name' => 'Yamaha Mio M3 125',
                 'brand' => 'Yamaha',
-                'model' => 'Mio M3 125',
                 'type' => 'Matic',
                 'year' => 2022,
                 'price' => 14800000,
-                'mileage' => 5100,
+                'odometer' => 5100,
+                'tax_status' => 'Hidup (06/2026)',
+                'grade' => 'A',
                 'image' => 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?q=80&w=2070&auto=format&fit=crop',
-                'status' => 'available'
-            ]
-        );
+                'description' => 'Unit contoh untuk pengujian aplikasi.',
+                'is_available' => true,
+            ],
+        ];
+
+        foreach ($motors as $motor) {
+            $motor['slug'] = Str::slug($motor['name']);
+            Motor::updateOrCreate(['slug' => $motor['slug']], $motor);
+        }
     }
 }
